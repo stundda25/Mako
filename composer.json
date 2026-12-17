@@ -22,7 +22,8 @@
         "symfony/console": "^8.2",
         "symfony/twig-bundle": "^8.2",
         "symfony/dotenv": "^8.2",
-        "symfony/yaml": "^8.2"
+        "symfony/yaml": "^8.2",
+        "symfony/asset": "^8.2"
     },
     "config": {
         "allow-plugins": {

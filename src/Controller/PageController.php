@@ -13,7 +13,7 @@ class PageController extends AbstractController{
 
     #[Route("/", "home")]
     public function home():Response{
-        return $this->render("base.html.twig", []);
+        return $this->render("home.html.twig", []);
     }
 
     #[Route("/ahoj", "ahoj")]
