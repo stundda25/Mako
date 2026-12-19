@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace Stundda25\Controller;
 
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
@@ -16,8 +18,46 @@ class PageController extends AbstractController{
         return $this->render("home.html.twig", []);
     }
 
-    #[Route("/ahoj", "ahoj")]
-    public function ahoj():Response{
-        return $this->render("test.html.twig", ['x'=> "Hello World!" ]); 
+    #[Route("/games", "games")]
+    public function games():Response{
+        return $this->render("games.html.twig", []);
+    }
+
+    #[Route("/coinflip", "coinflip", methods: ["GET", "POST"])]
+    public function coinflip(Request $request, HttpClientInterface $client): Response
+    {
+        if ($request->isMethod('POST')) {
+            $bet = (float) $request->request->get('bet', 0);
+            $choice = (string) $request->request->get('choice', 'heads');
+
+            $response = $client->request('POST', 'http://127.0.0.1:8080/games/coinflip', [
+                'json' => [
+                    'bet' => $bet,
+                    'choice' => $choice,
+                ],
+            ]);
+            $this->addFlash('coinflip_result', $response->toArray());
+            return $this->redirectToRoute('coinflip');
+        }
+        return $this->render("coinflip.html.twig", ['x' => 'Flip the coin!']);
+    }
+
+    #[Route("/dice", "dice", methods: ["GET", "POST"])]
+    public function dice(Request $request, HttpClientInterface $client): Response
+    {
+        if ($request->isMethod('POST')) {
+            $bet = (float) $request->request->get('bet', 0);
+            $choice = (string) $request->request->get('choice', 0);
+
+            $response = $client->request('POST', 'http://127.0.0.1:8080/games/dice', [
+                'json' => [
+                    'bet' => $bet,
+                    'choice' => $choice,
+                ],
+            ]);
+            $this->addFlash('dice_result', $response->toArray());
+            return $this->redirectToRoute('dice');
+        }
+        return $this->render("dice.html.twig", ['x' => 'Roll the dice!']);
     }
 }

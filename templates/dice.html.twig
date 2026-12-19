@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mako Casino{% endblock %}
+
+{% block body %}
+    <main class="mako-container">
+        {{ x }}
+        <form action="" method="post">
+            <label>Your bet</label>
+            <input value="5" type="number" name="bet" id="bet">
+            <label>Your Choice</label>
+            <input value="1" type="number" name="choice" id="choice">
+            <button type="submit">Bet</button>
+        </form>
+        {% for result in app.flashes('dice_result') %}
+            <h2>{{ result.won ? 'You won!' : 'You lost!' }}</h2>
+            <p>Payout: {{ result.payout }}</p>
+        {% endfor %}
+    </main>
+{% endblock %}
