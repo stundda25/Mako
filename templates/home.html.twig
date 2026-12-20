@@ -3,17 +3,57 @@
 {% block title %}Mako Casino{% endblock %}
 
 {% block body %}
-    <main class="mako-container">
-        <section class="mako-hero">
-            <div class="mako-hero-content">
-                <span class="mako-hero-tag">Welcome Bonus</span>
-                <h1 class="mako-hero-title">10% Daily Bonus<br>on First Deposit</h1>
-                <p class="mako-hero-sub">Play provably fair originals powered by Mako.</p>
-                <a href="games" class="mako-btn-signup">Play Now</a>
+    <main class="mako-home">
+        <section class="mako-home-hero">
+            <div class="mako-home-hero-info">
+                <span class="mako-badge-pill">Welcome Bonus</span>
+                <h1>10% Daily Bonus on First Deposit</h1>
+                <p>Play provably fair Mako Originals with fast rounds, transparent odds, and instant results.</p>
+                <div class="mako-home-hero-actions">
+                    <a href="{{ path('games') }}" class="mako-home-cta">Play Now</a>
+                    <a href="#" class="mako-home-cta-secondary">Claim Bonus</a>
+                </div>
             </div>
-            <div class="mako-hero-media">
+            <div class="mako-home-hero-media">
                 <img src="{{ asset('images/mako-mascot.png') }}" alt="Mako Mascot">
             </div>
+        </section>
+
+        <section class="mako-home-stats">
+            <div class="mako-stat-item">
+                <span class="mako-stat-value">99.0%</span>
+                <span class="mako-stat-label">Target RTP</span>
+            </div>
+            <div class="mako-stat-item">
+                <span class="mako-stat-value">{{ games is defined ? games|length : 2 }}</span>
+                <span class="mako-stat-label">In-House Originals</span>
+            </div>
+            <div class="mako-stat-item">
+                <span class="mako-stat-value">--</span>
+                <span class="mako-stat-label">Active Players</span>
+            </div>
+            <div class="mako-stat-item">
+                <span class="mako-stat-value">Instant</span>
+                <span class="mako-stat-label">Round Results</span>
+            </div>
+        </section>
+
+        <section class="mako-promo-grid">
+            <a href="{{ path('games') }}" class="mako-promo-card">
+                <span class="mako-promo-label">Originals</span>
+                <h3>Built In-House</h3>
+                <p>Custom Dice and Coinflip engines running directly on our own backend.</p>
+            </a>
+            <a href="#" class="mako-promo-card">
+                <span class="mako-promo-label">Promotions</span>
+                <h3>10% Daily Deposit</h3>
+                <p>Top up once per day to unlock your daily deposit bonus.</p>
+            </a>
+            <a href="#" class="mako-promo-card">
+                <span class="mako-promo-label">Leaderboard</span>
+                <h3>Rankings</h3>
+                <p>Climb the board and compete for rewards once live tracking is enabled.</p>
+            </a>
         </section>
     </main>
 {% endblock %}

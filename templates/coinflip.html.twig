@@ -1,23 +1,140 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mako Casino{% endblock %}
+{% block title %}Coinflip - Mako Casino{% endblock %}
 
 {% block body %}
-    <main class="mako-container">
-        {{ x }}
-        <form action="" method="post">
-            <label>Your bet</label>
-            <input value="5" type="number" name="bet" id="bet">
-            <label>Your Choice</label>
-            <select name="choice" id="choice">
-                <option value="heads">Heads</option>
-                <option value="tails">Tails</option>
-            </select>
-            <button type="submit">Bet</button>
-        </form>
-        {% for result in app.flashes('coinflip_result') %}
-            <h2>{{ result.won ? 'You won!' : 'You lost!' }}</h2>
-            <p>Payout: {{ result.payout }}</p>
-        {% endfor %}
-    </main>
+    <div class="mako-layout">
+        <aside class="mako-sidebar">
+            <div class="mako-sidebar-section">
+                <span class="mako-sidebar-title">Casino</span>
+                <nav class="mako-sidebar-nav">
+                    <a href="{{ path('games') }}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                        <span>Lobby</span>
+                    </a>
+                    <a href="{{ path('games') }}" class="active">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="9" rx="1"/>
+                            <rect x="14" y="3" width="7" height="5" rx="1"/>
+                            <rect x="14" y="12" width="7" height="9" rx="1"/>
+                            <rect x="3" y="16" width="7" height="5" rx="1"/>
+                        </svg>
+                        <span>Mako Originals</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="mako-sidebar-section">
+                <span class="mako-sidebar-title">Rewards</span>
+                <nav class="mako-sidebar-nav">
+                    <a href="#">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                            <path d="M4 22h16"/>
+                            <path d="M10 14.66V17c0 .55-.45 1-1 1H4v2h16v-2h-5c-.55 0-1-.45-1-1v-2.34"/>
+                            <path d="M12 2a4 4 0 0 1 4 4v6H8V6a4 4 0 0 1 4-4Z"/>
+                        </svg>
+                        <span>Promotions</span>
+                    </a>
+                    <a href="#">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20"/>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Leaderboard</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="mako-content">
+            <div class="mako-game-topbar">
+                <a href="{{ path('games') }}" class="mako-back-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 12H5"/>
+                        <path d="m12 19-7-7 7-7"/>
+                    </svg>
+                    <span>Back to Games</span>
+                </a>
+                <div class="mako-game-meta">
+                    <span class="mako-badge-pill">Mako Original</span>
+                    <span class="mako-badge-rtp">50 / 50</span>
+                </div>
+            </div>
+
+            {% set coinflip_result = app.flashes('coinflip_result')|first|default(null) %}
+
+            <div class="mako-play-shell">
+                <form action="{{ path('coinflip') }}" method="post" class="mako-play-controls">
+                    <div class="mako-field">
+                        <label for="bet">Bet Amount</label>
+                        <div class="mako-bet-input-wrap">
+                            <input value="{{ last_bet ?? 5 }}" type="number" name="bet" id="bet" min="1" step="1" class="mako-input" required>
+                            <div class="mako-bet-actions">
+                                <button type="button" class="mako-quick-btn" data-bet-action="half">1/2</button>
+                                <button type="button" class="mako-quick-btn" data-bet-action="double">2x</button>
+                            </div>
+                        </div>
+                        <div class="mako-bet-presets">
+                            <button type="button" class="mako-quick-btn" data-bet-add="5">+5</button>
+                            <button type="button" class="mako-quick-btn" data-bet-add="10">+10</button>
+                            <button type="button" class="mako-quick-btn" data-bet-add="25">+25</button>
+                            <button type="button" class="mako-quick-btn" data-bet-add="50">+50</button>
+                        </div>
+                    </div>
+
+                    <div class="mako-field">
+                        <label>Choose a Side</label>
+                        <div class="mako-coin-picker">
+                            <label class="mako-dice-option">
+                                <input type="radio" name="choice" value="heads" {{ (last_choice|default('heads')) == 'heads' ? 'checked' : '' }} required>
+                                <span>Heads</span>
+                            </label>
+                            <label class="mako-dice-option">
+                                <input type="radio" name="choice" value="tails" {{ (last_choice|default('heads')) == 'tails' ? 'checked' : '' }} required>
+                                <span>Tails</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="mako-btn-primary mako-btn-bet">Bet</button>
+                </form>
+
+                <div class="mako-play-stage">
+                    {% if coinflip_result %}
+                        <div class="mako-stage-result {{ coinflip_result.won ? 'is-win' : 'is-loss' }}">
+                            <div class="mako-stage-coin">
+                                <span>{{ coinflip_result.result is defined ? coinflip_result.result|capitalize : '?' }}</span>
+                            </div>
+                            <h2 class="mako-stage-title">{{ coinflip_result.won ? 'You won!' : 'You lost!' }}</h2>
+                            <div class="mako-stage-payout">
+                                <span>Payout</span>
+                                <strong>{{ coinflip_result.payout }}</strong>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="mako-stage-idle">
+                            <div class="mako-stage-coin mako-stage-die-idle">
+                                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="M12 7v10"/>
+                                    <path d="M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>
+                                </svg>
+                            </div>
+                            <p class="mako-stage-hint">Pick Heads or Tails and place your bet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/bet-controls.js') }}" defer></script>
 {% endblock %}
